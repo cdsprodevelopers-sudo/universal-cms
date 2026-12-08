@@ -1,6 +1,7 @@
 
-import { getPayload } from 'payload'
-import config from '@/payload.config'
+import type { Metadata } from 'next'
+import { getPageBySlug } from '@/utilities/getPageBySlug'
+import { generatePageMetadata } from '@/utilities/generatePageMetadata'
 
 import './homepage.css'
 
@@ -23,7 +24,7 @@ type PageSection = {
   secondaryBody?: string
   imageURL?: string
   imageAlt?: string
-  image?: { url?: string } | string | null
+  image?: { url?: string | null } | string | number | null
   items?: SectionItem[]
   primaryButtonLabel?: string
   primaryButtonURL?: string
@@ -31,22 +32,26 @@ type PageSection = {
   secondaryButtonURL?: string
 }
 
+async function getHomePage() {
+  return getPageBySlug('home')
+}
+
+// Reusable homepage SEO metadata
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getHomePage()
+
+  if (!page) {
+    return generatePageMetadata({
+      title: 'NeuroCare | Advanced Neurological Care',
+      slug: 'home',
+    })
+  }
+
+  return generatePageMetadata(page)
+}
+
 export default async function HomePage() {
-  const payload = await getPayload({ config })
-
-  const result = await payload.find({
-    collection: 'pages',
-    where: {
-      and: [
-        { slug: { equals: 'home' } },
-        { status: { equals: 'published' } },
-      ],
-    },
-    limit: 1,
-    depth: 1,
-  })
-
-  const page = result.docs[0]
+  const page = await getHomePage()
 
   const sections = (page?.sections || []) as PageSection[]
 
@@ -91,35 +96,36 @@ export default async function HomePage() {
         {
           icon: 'bi-brain',
           title: 'Brain Disorders',
-          description: 'Evaluation and care for a range of neurological conditions.',
+          description:
+            'Evaluation and care for a range of neurological conditions.',
         },
         {
           icon: 'bi-activity',
           title: 'Spine & Nerve Care',
-          description: 'Assessment of spine, nerve and related neurological concerns.',
+          description:
+            'Assessment of spine, nerve and related neurological concerns.',
         },
         {
           icon: 'bi-lightning-charge',
           title: 'Headaches & Migraine',
-          description: 'Personalised evaluation and management of recurring headaches.',
+          description:
+            'Personalised evaluation and management of recurring headaches.',
         },
         {
           icon: 'bi-universal-access',
           title: 'Movement Disorders',
-          description: 'Specialist assessment for movement and coordination concerns.',
+          description:
+            'Specialist assessment for movement and coordination concerns.',
         },
       ]
 
   return (
     <main className="neuro-home">
-
       {/* Hero Section */}
       <section className="neuro-hero">
         <div className="container">
           <div className="row align-items-center">
-
             <div className="col-lg-6 hero-content" data-aos="fade-right">
-
               <div className="hero-eyebrow">
                 <span className="eyebrow-line" />
                 {hero?.eyebrow || 'ADVANCED BRAIN & NERVE CARE'}
@@ -133,7 +139,8 @@ export default async function HomePage() {
               </h1>
 
               <p className="hero-description">
-                {hero?.body || 'Expert neurological care, advanced diagnosis and compassionate treatment — helping you move towards a healthier and more confident life.'}
+                {hero?.body ||
+                  'Expert neurological care, advanced diagnosis and compassionate treatment — helping you move towards a healthier and more confident life.'}
               </p>
 
               <div className="hero-actions">
@@ -163,11 +170,9 @@ export default async function HomePage() {
                   <span>Personalised neurological attention</span>
                 </div>
               </div>
-
             </div>
 
             <div className="col-lg-6 hero-visual" data-aos="fade-left">
-
               <div className="hero-image-frame">
                 <img
                   src={
@@ -176,7 +181,6 @@ export default async function HomePage() {
                   }
                   alt={hero?.imageAlt || 'Doctor in a modern medical clinic'}
                 />
-
                 <div className="image-decoration" />
               </div>
 
@@ -191,9 +195,7 @@ export default async function HomePage() {
               </div>
 
               <div className="hero-circle-decoration" />
-
             </div>
-
           </div>
         </div>
       </section>
@@ -202,7 +204,6 @@ export default async function HomePage() {
       <section className="trust-strip">
         <div className="container">
           <div className="row g-3">
-
             {trustItems.map((item, index) => (
               <div className="col-6 col-lg-3" key={index}>
                 <div className="trust-item">
@@ -211,7 +212,6 @@ export default async function HomePage() {
                 </div>
               </div>
             ))}
-
           </div>
         </div>
       </section>
@@ -220,7 +220,6 @@ export default async function HomePage() {
       <section className="about-section section-padding" id="about">
         <div className="container">
           <div className="row align-items-center g-5">
-
             <div className="col-lg-6" data-aos="fade-right">
               <div className="about-image-wrap">
                 <img
@@ -258,7 +257,8 @@ export default async function HomePage() {
                 </h2>
 
                 <p>
-                  {about?.body || 'We believe every patient deserves thoughtful attention, accurate diagnosis and a personalised approach to neurological healthcare.'}
+                  {about?.body ||
+                    'We believe every patient deserves thoughtful attention, accurate diagnosis and a personalised approach to neurological healthcare.'}
                 </p>
 
                 {about?.secondaryBody && <p>{about.secondaryBody}</p>}
@@ -281,7 +281,6 @@ export default async function HomePage() {
                 </a>
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -289,7 +288,6 @@ export default async function HomePage() {
       {/* Services */}
       <section className="section-padding" id="services">
         <div className="container">
-
           <div className="section-heading" data-aos="fade-up">
             <span className="eyebrow">
               {services?.eyebrow || 'OUR EXPERTISE'}
@@ -301,12 +299,12 @@ export default async function HomePage() {
               </span>
             </h2>
             <p>
-              {services?.body || 'From diagnosis to treatment, discover personalised neurological care designed around your needs.'}
+              {services?.body ||
+                'From diagnosis to treatment, discover personalised neurological care designed around your needs.'}
             </p>
           </div>
 
           <div className="row g-4">
-
             {serviceItems.map((service, index) => (
               <div className="col-md-6 col-lg-3" key={index}>
                 <article className="custom-card service-card" data-aos="fade-up">
@@ -325,7 +323,6 @@ export default async function HomePage() {
                 </article>
               </div>
             ))}
-
           </div>
         </div>
       </section>
@@ -337,7 +334,8 @@ export default async function HomePage() {
             {contact?.eyebrow || 'WE ARE HERE TO HELP'}
           </span>
           <h2>
-            {contact?.heading || 'Take the first step towards better brain health.'}
+            {contact?.heading ||
+              'Take the first step towards better brain health.'}
           </h2>
           <a
             href={contact?.primaryButtonURL || 'tel:+919876543210'}
@@ -348,7 +346,6 @@ export default async function HomePage() {
           </a>
         </div>
       </section>
-
     </main>
   )
 }

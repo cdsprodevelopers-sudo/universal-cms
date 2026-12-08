@@ -1,9 +1,29 @@
 
-'use client'
-
 import Link from 'next/link'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
 
-export default function SiteHeader() {
+export const dynamic = 'force-dynamic'
+
+export default async function SiteHeader() {
+  const payload = await getPayload({ config })
+
+  const result = await payload.find({
+    collection: 'pages',
+    where: {
+      status: {
+        equals: 'published',
+      },
+    },
+    limit: 100,
+    sort: 'title',
+  })
+
+  // Homepage is already represented by the logo.
+  const navigationPages = result.docs.filter(
+    (page) => page.slug !== 'home',
+  )
+
   return (
     <>
       <div className="site-topbar">
@@ -47,23 +67,22 @@ export default function SiteHeader() {
             <div className="collapse navbar-collapse" id="mainNavigation">
               <ul className="navbar-nav ms-auto align-items-lg-center">
                 <li className="nav-item">
-                  <Link className="nav-link" href="/">Home</Link>
+                  <Link className="nav-link" href="/">
+                    Home
+                  </Link>
                 </li>
-                <li className="nav-item">
-                  <Link className="nav-link" href="/about">About Us</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" href="/doctor">Our Doctor</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" href="/services">Services</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" href="/blog">Blog</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" href="/contact">Contact</Link>
-                </li>
+
+                {navigationPages.map((page) => (
+                  <li className="nav-item" key={page.id}>
+                    <Link
+                      className="nav-link"
+                      href={`/${page.slug}`}
+                    >
+                      {page.title}
+                    </Link>
+                  </li>
+                ))}
+
                 <li className="nav-item ms-lg-3">
                   <Link href="/contact" className="site-header-btn">
                     Book Appointment

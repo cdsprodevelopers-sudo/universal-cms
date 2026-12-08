@@ -69,9 +69,9 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
-    websites: Website;
-    'website-memberships': WebsiteMembership;
     pages: Page;
+    redirects: Redirect;
+    'seo-revisions': SeoRevision;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -81,9 +81,9 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    websites: WebsitesSelect<false> | WebsitesSelect<true>;
-    'website-memberships': WebsiteMembershipsSelect<false> | WebsiteMembershipsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'seo-revisions': SeoRevisionsSelect<false> | SeoRevisionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -189,38 +189,10 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "websites".
- */
-export interface Website {
-  id: number;
-  name: string;
-  slug: string;
-  domain: string;
-  description?: string | null;
-  status: 'development' | 'active' | 'inactive';
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "website-memberships".
- */
-export interface WebsiteMembership {
-  id: number;
-  user: number | User;
-  website: number | Website;
-  role: 'administrator' | 'editor' | 'author' | 'contributor' | 'subscriber';
-  status: 'invited' | 'active' | 'suspended';
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
   id: number;
-  website?: (number | null) | Website;
   content?: {
     root: {
       type: string;
@@ -269,13 +241,174 @@ export interface Page {
         blockType: 'contentSection';
       }[]
     | null;
+  pageLayout?: ('default' | 'landing' | 'full-width') | null;
+  isHomepage?: boolean | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  metaImage?: (number | null) | Media;
+  metaNoindex?: boolean | null;
+  metaNofollow?: boolean | null;
+  metaExcludeFromSitemap?: boolean | null;
+  conversionTracking?: {
+    isConversionPage?: boolean | null;
+    conversionType?: ('lead' | 'registration' | 'purchase' | 'donation' | 'newsletter' | 'contact' | 'custom') | null;
+    conversionValue?: number | null;
+  };
   seo?: {
+    /**
+     * Supports dynamic variables. Recommended length: approximately 50–60 characters.
+     */
     metaTitle?: string | null;
+    /**
+     * Recommended length: approximately 150–160 characters.
+     */
     metaDescription?: string | null;
+    focusKeyword?: string | null;
+    relatedKeywords?:
+      | {
+          keyword: string;
+          id?: string | null;
+        }[]
+      | null;
     canonicalURL?: string | null;
     noIndex?: boolean | null;
+    noFollow?: boolean | null;
+    noArchive?: boolean | null;
+    noSnippet?: boolean | null;
+    noImageIndex?: boolean | null;
+    maxSnippet?: number | null;
+    maxVideoPreview?: number | null;
+    maxImagePreview?: ('none' | 'standard' | 'large') | null;
+    breadcrumbTitle?: string | null;
+    cornerstoneContent?: boolean | null;
+    openGraph?: {
+      title?: string | null;
+      description?: string | null;
+      image?: (number | null) | Media;
+      videoURL?: string | null;
+      type?: ('website' | 'article') | null;
+      articleSection?: string | null;
+      articleTags?:
+        | {
+            tag: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    twitter?: {
+      title?: string | null;
+      description?: string | null;
+      image?: (number | null) | Media;
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    schema?: {
+      type?:
+        | (
+            | 'WebPage'
+            | 'AboutPage'
+            | 'ContactPage'
+            | 'Article'
+            | 'BlogPosting'
+            | 'Organization'
+            | 'WebSite'
+            | 'BreadcrumbList'
+            | 'MedicalBusiness'
+            | 'Physician'
+            | 'LocalBusiness'
+            | 'Service'
+            | 'FAQPage'
+            | 'none'
+            | 'custom'
+          )
+        | null;
+      /**
+       * Enter valid JSON-LD structured data.
+       */
+      customJSONLD?:
+        | {
+            [k: string]: unknown;
+          }
+        | unknown[]
+        | string
+        | number
+        | boolean
+        | null;
+    };
+    sitemap?: {
+      exclude?: boolean | null;
+      /**
+       * Value between 0.0 and 1.0.
+       */
+      priority?: number | null;
+      changeFrequency?: ('always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never') | null;
+    };
+    schemaGenerator?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
   status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Manage website URL redirects.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * The old URL that visitors or search engines request.
+   */
+  sourceURL: string;
+  /**
+   * The destination URL. Not required for 410 redirects.
+   */
+  targetURL?: string | null;
+  redirectType: '301' | '302' | '307' | '308' | '410';
+  matchType: 'exact' | 'regex';
+  /**
+   * Keep query parameters such as ?utm_source=google.
+   */
+  preserveQuery?: boolean | null;
+  /**
+   * Higher priority rules are checked first.
+   */
+  priority?: number | null;
+  enabled?: boolean | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Previous SEO settings saved for each page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-revisions".
+ */
+export interface SeoRevision {
+  id: number;
+  revisionLabel: string;
+  page: number | Page;
+  seoSnapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  changedBy?: (number | null) | User;
+  changeSummary?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -312,16 +445,16 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'websites';
-        value: number | Website;
-      } | null)
-    | ({
-        relationTo: 'website-memberships';
-        value: number | WebsiteMembership;
-      } | null)
-    | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'seo-revisions';
+        value: number | SeoRevision;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -433,35 +566,9 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "websites_select".
- */
-export interface WebsitesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  domain?: T;
-  description?: T;
-  status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "website-memberships_select".
- */
-export interface WebsiteMembershipsSelect<T extends boolean = true> {
-  user?: T;
-  website?: T;
-  role?: T;
-  status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
-  website?: T;
   content?: T;
   title?: T;
   slug?: T;
@@ -499,15 +606,114 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  pageLayout?: T;
+  isHomepage?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  metaImage?: T;
+  metaNoindex?: T;
+  metaNofollow?: T;
+  metaExcludeFromSitemap?: T;
+  conversionTracking?:
+    | T
+    | {
+        isConversionPage?: T;
+        conversionType?: T;
+        conversionValue?: T;
+      };
   seo?:
     | T
     | {
         metaTitle?: T;
         metaDescription?: T;
+        focusKeyword?: T;
+        relatedKeywords?:
+          | T
+          | {
+              keyword?: T;
+              id?: T;
+            };
         canonicalURL?: T;
         noIndex?: T;
+        noFollow?: T;
+        noArchive?: T;
+        noSnippet?: T;
+        noImageIndex?: T;
+        maxSnippet?: T;
+        maxVideoPreview?: T;
+        maxImagePreview?: T;
+        breadcrumbTitle?: T;
+        cornerstoneContent?: T;
+        openGraph?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              videoURL?: T;
+              type?: T;
+              articleSection?: T;
+              articleTags?:
+                | T
+                | {
+                    tag?: T;
+                    id?: T;
+                  };
+            };
+        twitter?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              card?: T;
+            };
+        schema?:
+          | T
+          | {
+              type?: T;
+              customJSONLD?: T;
+            };
+        sitemap?:
+          | T
+          | {
+              exclude?: T;
+              priority?: T;
+              changeFrequency?: T;
+            };
+        schemaGenerator?: T;
       };
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  sourceURL?: T;
+  targetURL?: T;
+  redirectType?: T;
+  matchType?: T;
+  preserveQuery?: T;
+  priority?: T;
+  enabled?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-revisions_select".
+ */
+export interface SeoRevisionsSelect<T extends boolean = true> {
+  revisionLabel?: T;
+  page?: T;
+  seoSnapshot?: T;
+  changedBy?: T;
+  changeSummary?: T;
   updatedAt?: T;
   createdAt?: T;
 }

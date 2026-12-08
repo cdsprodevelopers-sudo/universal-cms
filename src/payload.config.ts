@@ -1,3 +1,4 @@
+
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
@@ -7,9 +8,9 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
-import { Websites } from './collections/Websites'
-import { WebsiteMemberships } from './collections/WebsiteMemberships'
 import { Pages } from './collections/Pages'
+import { Redirects } from './collections/Redirects'
+import { SEORevisions } from './collections/SEORevisions'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -21,17 +22,24 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
- collections: [Users, Media, Websites, WebsiteMemberships, Pages],
+
+  collections: [Users, Media, Pages, Redirects, SEORevisions],
+
   editor: lexicalEditor(),
+
   secret: process.env.PAYLOAD_SECRET || '',
+
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
+
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    push: false,
   }),
+
   sharp,
   plugins: [],
 })

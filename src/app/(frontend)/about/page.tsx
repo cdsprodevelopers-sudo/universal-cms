@@ -1,42 +1,27 @@
 
-import { getPayload } from 'payload'
 import type { Metadata } from 'next'
-import config from '@/payload.config'
+import { getPageBySlug } from '@/utilities/getPageBySlug'
+import { generatePageMetadata } from '@/utilities/generatePageMetadata'
+
 import './about.css'
 
 export const dynamic = 'force-dynamic'
 
 async function getAboutPage() {
-  const payload = await getPayload({ config })
-
-  const result = await payload.find({
-    collection: 'pages',
-    where: {
-      and: [
-        { slug: { equals: 'about' } },
-        { status: { equals: 'published' } },
-      ],
-    },
-    limit: 1,
-  })
-
-  return result.docs[0]
+  return getPageBySlug('about')
 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getAboutPage()
-  const seo = page?.seo
 
-  return {
-    title: seo?.metaTitle || page?.title || 'About Us',
-    description: seo?.metaDescription || '',
-    alternates: seo?.canonicalURL
-      ? { canonical: seo.canonicalURL }
-      : undefined,
-    robots: seo?.noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
+  if (!page) {
+    return generatePageMetadata({
+      title: 'About Us',
+      slug: 'about',
+    })
   }
+
+  return generatePageMetadata(page)
 }
 
 export default async function AboutPage() {
